@@ -30,21 +30,26 @@ $session = $kemypay->paymentSessions->create([
 header('Location: ' . $session->url);
 ```
 
-> **See it running first:** the [checkout example](examples/checkout) (payment session on the server, kemypay.js in the
-> page, verified webhooks) runs on your machine in 5 minutes.
+> **See it running first:** the [checkout example](#the-checkout-example) (payment session on the server, kemypay.js in
+> the page, verified webhooks) runs on your machine in 5 minutes.
 >
 > **Full documentation:** [docs.kemypay.com](https://docs.kemypay.com).
+
+<p align="center"><img src="docs/screenshots/hosted-page-choice.png" alt="KemyPay hosted page: the customer chooses crypto or mobile money" width="720"></p>
+<p align="center"><sub>One payment session, two ways to pay: crypto from anywhere, or mobile money. Hosted by KemyPay, in 38 languages.</sub></p>
 
 ---
 
 ## Contents
 
+- [What you can collect](#what-you-can-collect)
 - [Requirements](#requirements)
 - [Install](#install)
 - [Quick start](#quick-start)
   - [Payment sessions (crypto and mobile money)](#1-payment-sessions-crypto-and-mobile-money)
   - [Crypto payments](#2-crypto-payments)
   - [Mobile money](#3-mobile-money)
+- [The checkout example](#the-checkout-example)
 - [Webhooks](#webhooks)
 - [Errors](#errors)
 - [Retries and idempotency](#retries-and-idempotency)
@@ -53,10 +58,61 @@ header('Location: ' . $session->url);
 - [Configuration](#configuration)
 - [Your own HTTP client](#your-own-http-client)
 - [Test mode](#test-mode)
+- [Going live](#going-live)
 - [Security](#security)
 - [API coverage](#api-coverage)
 - [Development](#development)
 - [Support](#support)
+
+## What you can collect
+
+You price in **your** currency (USD by default, EUR or another one), and the customer pays the way they already pay.
+
+### Crypto, from customers anywhere in the world
+
+Stablecoins and major coins, on the networks people already use. KemyPay converts your price, gives the exact amount
+to send (network fee included), the address and a QR code, watches the network and tells you when the money is in.
+
+| Network | Cryptos |
+|---|---|
+| Tron | USDT, TRX |
+| Ethereum | USDC, ETH, USDT |
+| Base | USDC, ETH |
+| Arbitrum | USDC, ETH, USDT |
+| Optimism | USDC, ETH, USDT |
+| BNB Chain | BNB, USDT, USDC |
+| Polygon | USDC, POL, USDT |
+| Solana | USDC, SOL, USDT |
+| TON | TON, USDT |
+| Bitcoin, Litecoin, Dogecoin | BTC, LTC, DOGE |
+
+This is the catalog: pairs are opened one by one. The pairs open for your key right now come from
+`$kemypay->cryptoAssets->list()` (and, inside a session, from kemypay.js): never hard-code them. Crypto is offered for
+amounts worth at least 1 USD, in any currency with a daily exchange rate. Details:
+[Crypto payments](https://docs.kemypay.com/guides/crypto/overview).
+
+### Mobile money, where that is how people pay
+
+The customer types their phone number and approves the payment on their phone. **12 countries, 24 operators**:
+
+| Country | Operators | Currency |
+|---|---|---|
+| Benin | MTN, Moov | XOF |
+| Cameroon | MTN, Orange | XAF |
+| Congo - Brazzaville | MTN, Airtel | XAF |
+| Congo - Kinshasa | Vodacom M-Pesa, Orange, Airtel | CDF, USD |
+| Côte d'Ivoire | MTN, Orange | XOF |
+| Gabon | Airtel, Moov | XAF |
+| Kenya | M-Pesa (Safaricom) | KES |
+| Rwanda | MTN, Airtel | RWF |
+| Senegal | Orange, Free | XOF |
+| Sierra Leone | Orange | SLE |
+| Uganda | MTN, Airtel | UGX |
+| Zambia | MTN, Airtel, Zamtel | ZMW |
+
+Operators open, close and change their limits: the live list, with limits and decimals per operator, is in
+[Supported countries](https://docs.kemypay.com/supported-countries/mobile-money) and
+`GET /v1/mobile-money/countries`.
 
 ## Requirements
 
@@ -77,8 +133,9 @@ Get your keys in **Developers → API keys** of your KemyPay space. Every key co
 | `sk_test_…` / `sk_live_…` | **Your server only** | this library |
 | `pk_test_…` / `pk_live_…` | Web page, mobile app | kemypay.js and the mobile SDKs |
 
-Your secret key works only from the allowed IP addresses of your servers. Keep it in an environment variable or a
-secrets vault, never in your code.
+Test keys (`sk_test_…`) work from any IP address, your laptop included. With the IP allowlist turned on, your live
+secret key works only from the public IP addresses of your servers. Keep it in an environment variable or a secrets
+vault, never in your code.
 
 ## Quick start
 
@@ -200,6 +257,58 @@ $kemypay->mobileMoneyPaymentLinks->disable($link->code);
 
 Guides: [Collections](https://docs.kemypay.com/guides/collections),
 [Payment links](https://docs.kemypay.com/guides/payment-links).
+
+## The checkout example
+
+[`examples/checkout`](examples/checkout) is a complete one-product shop, **Acme Shop**, in plain PHP: no framework, no
+database. It runs in test mode with PHP's built-in web server.
+
+**What it does**
+
+1. `server.php` sets the price **on the server** (`9.00 USD`, or `5000 XAF` as a second example) and creates a payment
+   session with your secret key.
+2. The page gets only the session's `client_secret` and your publishable key, and lets the customer pay with
+   [kemypay.js](https://docs.kemypay.com/guides/kemypay-js): **crypto first** (network, exact amount, address, QR code,
+   live status), or **mobile money** (country, operator, phone number, approval on the phone). Or it sends the customer
+   to the KemyPay hosted page.
+3. The signed `payment_session.completed` webhook marks the order paid, **once**. The thank-you page asks the server,
+   never the browser.
+
+**Run it**
+
+```bash
+composer install
+cd examples/checkout
+cp .env.example .env          # paste sk_test_…, pk_test_… and (step 4 of its README) whsec_…
+php -S localhost:4242 server.php
+```
+
+Open [http://localhost:4242](http://localhost:4242), click **Pay now**, then **Show the payment address**. Step by
+step, with test phone numbers and webhooks through a tunnel: [examples/checkout/README.md](examples/checkout/README.md).
+
+**Your page, built with kemypay.js** (desktop and phone):
+
+<p align="center"><img src="docs/screenshots/example-crypto.png" alt="Acme Shop example: USDT on Tron, exact amount, address and QR code" width="720"></p>
+<p align="center"><sub>Crypto: the customer picks a network and a crypto, and gets the exact amount, the address and a QR code. The page follows the payment by itself.</sub></p>
+
+<p align="center"><img src="docs/screenshots/example-crypto-mobile.png" alt="The same crypto step on a phone" width="300"></p>
+<p align="center"><sub>The same step on a phone (390 px).</sub></p>
+
+<p align="center"><img src="docs/screenshots/example-mobile-money.png" alt="Acme Shop example: mobile money with country, operator and phone number" width="720"></p>
+<p align="center"><sub>Mobile money, here in XAF: country, operator, phone number. The customer approves on their phone.</sub></p>
+
+<p align="center"><img src="docs/screenshots/example-thanks.png" alt="Thank-you page: the order is paid" width="720"></p>
+<p align="center"><sub>The thank-you page: the order is confirmed by your server (webhook, and the API as a safety net), never by the browser.</sub></p>
+
+**Or the KemyPay hosted page** (`header('Location: ' . $session->url)`), with nothing to build:
+
+<p align="center"><img src="docs/screenshots/hosted-page-crypto.png" alt="Hosted page, crypto step: USDT on Tron, QR code and countdown" width="720"></p>
+<p align="center"><sub>Crypto on the hosted page: exact amount, address, QR code, countdown and live status.</sub></p>
+
+<p align="center"><img src="docs/screenshots/hosted-page-mobile-money.png" alt="Hosted page, mobile money step: choose your country" width="720"></p>
+<p align="center"><sub>Mobile money on the hosted page: the customer picks their country and operator, then approves on their phone.</sub></p>
+
+<sub>Screenshots taken in test mode. The example screenshots use a local stand-in for the API; the address shown is not a real one.</sub>
 
 ## Webhooks
 
@@ -382,12 +491,28 @@ The built-in client never follows redirects, verifies TLS certificates and needs
 
 ## Test mode
 
-Use your `sk_test_` key: payments, sessions and webhooks behave like live, without real money.
+Use your `sk_test_` key (and `pk_test_` in the page): payments, sessions and webhooks behave like live, **without real
+money**, and the hosted page shows a "Test mode" banner.
 
 - **Crypto** test payments run on public test networks (Tron Nile, Base Sepolia…) with free test coins: real delays,
   real events. `cryptoAssets->list()` gives the test network of each pair in `testnet`.
 - **Mobile money** is simulated: the last 3 digits of the phone number choose the result (`789` paid, `049`
   insufficient balance, `129` pending about 60 seconds then paid…). See [Test mode](https://docs.kemypay.com/test-mode).
+- **Webhooks without paying**: `POST /v1/webhooks/{code}/test-event` with `{"event": "payment_session.completed"}`
+  sends a signed test event to your endpoint.
+
+## Going live
+
+1. Your business is verified by our team; live crypto is opened for your account on request
+   ([hi@kemypay.com](mailto:hi@kemypay.com)).
+2. Live keys: `sk_live_…` on your server (turn on the IP allowlist with your servers' IP addresses), `pk_live_…` in
+   your page.
+3. Your `https://` domains in the allowed domains of the live publishable key (if you use kemypay.js).
+4. A live webhook endpoint (`payment_session.*`, and `crypto.payment.*` or `mobile_money.collection.*` if you use them)
+   and its `whsec_…` on your server. Check `$event->isLive()` before delivering.
+5. Orders fulfilled from the webhook, once per event `id`, never from a redirect alone.
+
+Full checklist: [Go live](https://docs.kemypay.com/guides/checkout/go-live).
 
 ## Security
 

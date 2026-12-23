@@ -4,6 +4,15 @@ A complete, minimal shop that gets paid **in crypto by customers anywhere in the
 kemypay-php on the server and [kemypay.js](https://docs.kemypay.com/guides/kemypay-js) in the browser. No framework,
 no database: just PHP and its built-in web server. Everything runs in **test mode**: no real money moves.
 
+<p align="center"><img src="../../docs/screenshots/example-crypto.png" alt="Acme Shop: crypto payment with exact amount, address and QR code" width="720"></p>
+<p align="center"><sub>Crypto first: the customer picks a network and a crypto, and gets the exact amount, the address and a QR code.</sub></p>
+
+<p align="center"><img src="../../docs/screenshots/example-mobile-money.png" alt="Acme Shop: mobile money with country, operator and phone number" width="720"></p>
+<p align="center"><sub>Mobile money (here in XAF): country, operator, phone number, approval on the phone.</sub></p>
+
+<p align="center"><img src="../../docs/screenshots/example-crypto-mobile.png" alt="The crypto step on a phone" width="300"></p>
+<p align="center"><sub>The same page on a phone.</sub></p>
+
 What it shows:
 
 | Feature | Where |
@@ -38,8 +47,8 @@ In your KemyPay space, open **Developers → API keys** and copy:
 - the test **secret key** `sk_test_…` (server only);
 - the test **publishable key** `pk_test_…` (browser).
 
-`localhost` and `127.0.0.1` are always allowed for test publishable keys: nothing else to configure. Your secret key
-works only from its allowed IP addresses: add the public IP address of your machine.
+`localhost` and `127.0.0.1` are always allowed for test publishable keys, and test secret keys work from any IP
+address: nothing else to configure.
 
 ### 2. Install and configure
 
@@ -158,7 +167,7 @@ What to copy into your own project:
 
 1. Your business is verified by our team, and live crypto is opened for your account (write to
    [hi@kemypay.com](mailto:hi@kemypay.com)).
-2. Switch to your live keys (`sk_live_…`, `pk_live_…`) and add your server's IP address to the secret key.
+2. Switch to your live keys (`sk_live_…`, `pk_live_…`) and add your server's IP address to the IP allowlist.
 3. Add your website's domain to the **allowed domains** of the live publishable key (`https://acmeshop.example`).
 4. Add a live webhook endpoint and its `whsec_…`, and check `$event->isLive()` before shipping.
 5. Replace `OrderStore` with your database, and run behind a real web server (nginx + PHP-FPM, Apache…).

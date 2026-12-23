@@ -5,3 +5,4 @@
 /phpunit.xml.dist   export-ignore
 /phpstan.neon.dist  export-ignore
 /OPEN_QUESTIONS.md  export-ignore
+/docs               export-ignore

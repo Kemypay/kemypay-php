@@ -2,6 +2,18 @@
 
 All notable changes to `kemypay/kemypay-php` are listed here. The project follows [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+Documentation only, no code change in the library.
+
+- README: what you can collect (crypto networks and cryptos first, then mobile money countries and operators), a
+  section on the checkout example, a "Going live" checklist, webhooks sent without paying (`test-event`).
+- Real screenshots in `docs/screenshots/` (excluded from the Composer package): the example shop (crypto, mobile money,
+  phone, thank-you page) and the KemyPay hosted page (choice, crypto, mobile money).
+- Checkout example: a cleaner page (product on the left, checkout on the right, stacked on phones); crypto amounts
+  shown without useless zeros (`10 USDT` instead of `10.000000 USDT`).
+- Test secret keys (`sk_test_…`) work from any IP address; the IP allowlist applies to live keys.
+
 ## 0.1.0 — unreleased
 
 First version.

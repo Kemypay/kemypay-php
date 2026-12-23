@@ -166,7 +166,7 @@
   function showCrypto(payment) {
     $('crypto-payment').hidden = false;
     $('crypto-qr').src = payment.qr; // SVG data URI
-    $('crypto-amount').textContent = `${payment.amount} ${payment.currency} (${payment.network})`;
+    $('crypto-amount').textContent = `${trimZeros(payment.amount)} ${payment.currency} (${payment.network})`; // network fee included
     $('crypto-address').textContent = payment.address;
     $('crypto-memo-row').hidden = !payment.memo; // REQUIRED when present (TON): always show it
     $('crypto-memo').textContent = payment.memo || '';

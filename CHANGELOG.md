@@ -2,7 +2,7 @@
 
 All notable changes to `kemypay/kemypay-php` are listed here. The project follows [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.1.1 — 2026-12-23
 
 Documentation only, no code change in the library.
 
@@ -14,8 +14,7 @@ Documentation only, no code change in the library.
   shown without useless zeros (`10 USDT` instead of `10.000000 USDT`).
 - Test secret keys (`sk_test_…`) work from any IP address; the IP allowlist applies to live keys.
 
-## 0.1.0 — unreleased
-
+## 0.1.0 — 2026-12-23
 First version.
 
 - `KemyPayClient` for your server: secret key (`sk_test_` / `sk_live_`), publishable keys refused, https only.

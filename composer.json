@@ -3,14 +3,31 @@
     "description": "Official PHP library for the KemyPay API: accept crypto payments worldwide and mobile money, verify webhooks.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["kemypay", "payments", "crypto", "usdt", "usdc", "stablecoin", "mobile money", "checkout", "webhooks", "psr-18"],
+    "keywords": [
+        "kemypay",
+        "payments",
+        "crypto",
+        "usdt",
+        "usdc",
+        "stablecoin",
+        "mobile money",
+        "checkout",
+        "webhooks",
+        "psr-18"
+    ],
     "homepage": "https://kemypay.com",
     "support": {
         "email": "hi@kemypay.com",
-        "docs": "https://docs.kemypay.com"
+        "docs": "https://docs.kemypay.com",
+        "issues": "https://github.com/Kemypay/kemypay-php/issues",
+        "source": "https://github.com/Kemypay/kemypay-php"
     },
     "authors": [
-        { "name": "Kemite Group, LLC", "email": "hi@kemypay.com", "homepage": "https://kemypay.com" }
+        {
+            "name": "Kemite Group, LLC",
+            "email": "hi@kemypay.com",
+            "homepage": "https://kemypay.com"
+        }
     ],
     "require": {
         "php": ">=8.1",
@@ -28,15 +45,22 @@
         "ext-curl": "Used by the default HTTP client. Not needed if you pass your own PSR-18 client."
     },
     "autoload": {
-        "psr-4": { "KemyPay\\": "src/" }
+        "psr-4": {
+            "KemyPay\\": "src/"
+        }
     },
     "autoload-dev": {
-        "psr-4": { "KemyPay\\Tests\\": "tests/" }
+        "psr-4": {
+            "KemyPay\\Tests\\": "tests/"
+        }
     },
     "scripts": {
         "test": "phpunit",
         "analyse": "phpstan analyse --memory-limit=512M",
-        "check": ["@analyse", "@test"]
+        "check": [
+            "@analyse",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true

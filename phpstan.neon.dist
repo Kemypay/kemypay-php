@@ -4,4 +4,6 @@ parameters:
     paths:
         - src
         - tests
+        - examples/checkout/server.php
+        - examples/checkout/src
     treatPhpDocTypesAsCertain: false

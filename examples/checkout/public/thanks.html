@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank you · KemyPay example</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="card">
+    <p class="badge">Test mode</p>
+    <h1>Thank you!</h1>
+    <p id="status" role="status" aria-live="polite">Confirming your payment…</p>
+    <p><a href="/">Back to the shop</a></p>
+  </main>
+  <script>
+    // The order is confirmed by YOUR server (webhook + API), never by this redirect alone.
+    const order = new URLSearchParams(location.search).get('order');
+    const el = document.getElementById('status');
+    async function check(tries) {
+      const res = await fetch(`/api/orders/${encodeURIComponent(order)}`);
+      const body = await res.json();
+      if (body.status === 'paid') {
+        el.textContent = `Order ${body.order} is paid. We are preparing it.`;
+        el.className = 'ok';
+      } else if (body.status === 'pending' && tries > 0) {
+        setTimeout(() => check(tries - 1), 3000);
+      } else {
+        el.textContent = `Order ${body.order || order}: ${body.status || body.error}.`;
+        el.className = body.status === 'pending' ? 'pending' : 'error';
+      }
+    }
+    if (order) check(20); else el.textContent = 'No order.';
+  </script>
+</body>
+</html>
